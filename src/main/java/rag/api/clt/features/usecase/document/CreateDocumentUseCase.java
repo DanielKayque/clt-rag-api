@@ -1,4 +1,4 @@
-package rag.api.clt.features.usecase;
+package rag.api.clt.features.usecase.document;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
