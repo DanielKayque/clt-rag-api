@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: 'pgvector/pgvector:pg17'
+    environment:
+      - 'POSTGRES_DB=clt_rag'
+      - 'POSTGRES_USER=clt'
+      - 'POSTGRES_PASSWORD=clt'
+    ports:
+      - '5435:5432'
+    volumes:
+      - 'postgres_data:/var/lib/postgresql/data'
+volumes:
+  postgres_data:
