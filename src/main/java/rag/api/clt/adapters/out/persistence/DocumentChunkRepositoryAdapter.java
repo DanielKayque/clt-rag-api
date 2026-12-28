@@ -18,9 +18,10 @@ public class DocumentChunkRepositoryAdapter implements DocumentChunkRepository {
     @Override
     public void save(UUID documentId, ArticleChunk chunk, float[] embedding) {
         jdbcClient.sql("""
-                        INSERT INTO document_chunk (document_id, reference, content, embedding)
-                        VALUES (:documentId, :reference, :content, CAST(:embedding AS vector))
+                        INSERT INTO document_chunk (id, document_id, reference, content, embedding)
+                        VALUES (:id, :documentId, :reference, :content, CAST(:embedding AS vector))
                         """)
+                .param("id", UUID.randomUUID())
                 .param("documentId", documentId)
                 .param("reference", chunk.reference())
                 .param("content", chunk.content())

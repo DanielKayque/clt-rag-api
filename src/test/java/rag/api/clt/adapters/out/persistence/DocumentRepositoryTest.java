@@ -31,6 +31,7 @@ public class DocumentRepositoryTest {
     @BeforeEach
     void setUp(){
         document = new Document(
+                UUID.randomUUID(),
                 "CLT",
                 "LAW",
                 "http://palaciodoplanalto.com",
@@ -40,12 +41,14 @@ public class DocumentRepositoryTest {
 
     @Test
     void shouldInsertDocumentWithSuccessfully(){
-        UUID id = repository.save(document);
+        Document saved = repository.save(document);
 
         String title = jdbcClient.sql("SELECT title FROM document WHERE id = :id")
-                .param("id", id)
+                .param("id", document.id())
                 .query(String.class)
                 .single();
+
+        Assertions.assertEquals(document, saved);
 
         Assertions.assertEquals("CLT", title);
     }
