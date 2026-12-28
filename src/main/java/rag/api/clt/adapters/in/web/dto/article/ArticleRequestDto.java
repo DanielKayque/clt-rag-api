@@ -1,6 +1,9 @@
 package rag.api.clt.adapters.in.web.dto.article;
 
-public record ArticleRequestDto(
+import jakarta.validation.constraints.NotBlank;
 
+public record ArticleRequestDto(
+        @NotBlank(message = "Text is required")
+        String text
 ) {
 }
