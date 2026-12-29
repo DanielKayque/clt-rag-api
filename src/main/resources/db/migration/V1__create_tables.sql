@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE document (
-    id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id            UUID PRIMARY KEY,
     title         TEXT NOT NULL,
     document_type TEXT NOT NULL,
     source_url    TEXT NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE document (
 );
 
 CREATE TABLE document_chunk (
-    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id          UUID PRIMARY KEY,
     document_id UUID NOT NULL REFERENCES document (id),
     reference   TEXT NOT NULL,
     content     TEXT NOT NULL,

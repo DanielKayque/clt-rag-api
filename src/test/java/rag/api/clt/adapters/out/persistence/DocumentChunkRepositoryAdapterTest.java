@@ -75,10 +75,11 @@ class DocumentChunkRepositoryAdapterTest {
 
     private UUID insertDocument() {
         return jdbcClient.sql("""
-                        INSERT INTO document (title, document_type, source_url, collected_at)
-                        VALUES ('CLT', 'LAW', 'https://example.com/clt', CURRENT_DATE)
+                        INSERT INTO document (id, title, document_type, source_url, collected_at)
+                        VALUES (:id, 'CLT', 'LAW', 'https://example.com/clt', CURRENT_DATE)
                         RETURNING id
                         """)
+                .param("id", UUID.randomUUID())
                 .query(UUID.class)
                 .single();
     }
