@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX idx_document_chunk_unique ON document_chunk (document_id, reference);
