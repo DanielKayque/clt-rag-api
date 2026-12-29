@@ -8,7 +8,7 @@ import rag.api.clt.adapters.in.web.dto.document.DocumentRequestDto;
 import rag.api.clt.domain.model.Document;
 import rag.api.clt.features.command.document.DocumentRequestCommand;
 import rag.api.clt.adapters.in.web.dto.document.DocumentResponseDto;
-import rag.api.clt.features.usecase.CreateDocumentUseCase;
+import rag.api.clt.features.usecase.document.CreateDocumentUseCase;
 
 @RestController
 @RequestMapping("/documents")
