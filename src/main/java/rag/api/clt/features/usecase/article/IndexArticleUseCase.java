@@ -3,7 +3,7 @@ package rag.api.clt.features.usecase.article;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import rag.api.clt.domain.ArticleChunker;
 import rag.api.clt.domain.model.ArticleChunk;
 import rag.api.clt.domain.repository.DocumentChunkRepository;
@@ -20,24 +20,26 @@ public class IndexArticleUseCase {
     private final DocumentChunkRepository repository;
     private final EmbeddingGenerator generator;
     private final ArticleChunker chunker = new ArticleChunker();
+    private final TransactionTemplate transactionTemplate;
 
-    @Transactional
-    public void execute(ArticleRequestCommand command){
+    public void execute(ArticleRequestCommand command) {
         List<ArticleChunk> chunks = chunker.split(command.text());
 
-        if (chunks.isEmpty()){
+        if (chunks.isEmpty()) {
             throw new NoArticlesFoundException("No articles found in the text");
         }
 
-        for (ArticleChunk chunk : chunks) {
-            try {
-                float[] generated = generator.generate(chunk.content());
+        List<float[]> embeddings = chunks.stream().map(chunk -> generator.generate(chunk.content())).toList();
 
-                repository.save(command.documentId(), chunk, generated);
-            } catch (RuntimeException ex){
-                log.warn("Error indexing the article: {}", chunk.reference(), ex);
-                throw ex;
+        transactionTemplate.executeWithoutResult(status -> {
+            for (int i = 0; i < chunks.size(); i++) {
+                try {
+                    repository.save(command.documentId(), chunks.get(i), embeddings.get(i));
+                } catch (RuntimeException ex) {
+                    log.warn("Error indexing the article: {}", chunks.get(i).reference(), ex);
+                    throw ex;
+                }
             }
-        }
+        });
     }
 }

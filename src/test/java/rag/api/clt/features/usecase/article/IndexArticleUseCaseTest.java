@@ -6,7 +6,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import rag.api.clt.domain.model.ArticleChunk;
 import rag.api.clt.domain.repository.DocumentChunkRepository;
 import rag.api.clt.features.command.article.ArticleRequestCommand;
@@ -34,6 +37,10 @@ class IndexArticleUseCaseTest {
 
     @Mock
     private EmbeddingGenerator generator;
+
+    @Spy
+    private TransactionTemplate transactionTemplate =
+            new TransactionTemplate(Mockito.mock(PlatformTransactionManager.class));
 
     @Test
     void shouldSaveEachArticleWithItsOwnEmbedding() {
@@ -73,11 +80,13 @@ class IndexArticleUseCaseTest {
     void shouldRethrowWhenRepositoryFails() {
         RuntimeException failure = new RuntimeException("Banco fora do ar");
         Mockito.when(generator.generate(FIRST.content())).thenReturn(FIRST_EMBEDDING);
+        Mockito.when(generator.generate(SECOND.content())).thenReturn(SECOND_EMBEDDING);
         Mockito.doThrow(failure).when(repository).save(DOCUMENT_ID, FIRST, FIRST_EMBEDDING);
 
         RuntimeException thrown = Assertions.assertThrows(RuntimeException.class, () -> useCase.execute(COMMAND));
 
         Assertions.assertSame(failure, thrown);
-        Mockito.verify(generator, Mockito.never()).generate(SECOND.content());
+        Mockito.verify(repository).save(DOCUMENT_ID, FIRST, FIRST_EMBEDDING);
+        Mockito.verifyNoMoreInteractions(repository);
     }
 }

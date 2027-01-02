@@ -5,6 +5,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import rag.api.clt.adapters.in.web.controller.article.IndexArticleController;
 import rag.api.clt.domain.repository.DocumentChunkRepository;
 import rag.api.clt.features.port.out.ai.EmbeddingGenerationException;
@@ -27,8 +29,11 @@ class GlobalExceptionHandlerTest {
 
     private final DocumentChunkRepository repository = mock(DocumentChunkRepository.class);
     private final EmbeddingGenerator generator = mock(EmbeddingGenerator.class);
+    private final TransactionTemplate transactionTemplate =
+            new TransactionTemplate(mock(PlatformTransactionManager.class));
     private final MockMvc mockMvc = MockMvcBuilders
-            .standaloneSetup(new IndexArticleController(new IndexArticleUseCase(repository, generator)))
+            .standaloneSetup(new IndexArticleController(
+                    new IndexArticleUseCase(repository, generator, transactionTemplate)))
             .setControllerAdvice(new GlobalExceptionHandler())
             .build();
 
