@@ -1,5 +1,6 @@
 package rag.api.clt.features;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +10,7 @@ import rag.api.clt.TestcontainersConfiguration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Tag("ollama")
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
 class EmbeddingModelTest {

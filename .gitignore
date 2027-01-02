@@ -38,3 +38,6 @@ out/
 
 ### Local specs ###
 /spec/
+
+### Environments ###
+.env
