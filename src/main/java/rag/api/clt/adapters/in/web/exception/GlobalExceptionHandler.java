@@ -7,6 +7,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import rag.api.clt.features.port.out.ai.AnswerGenerationException;
 import rag.api.clt.features.port.out.ai.EmbeddingGenerationException;
 import rag.api.clt.features.usecase.article.NoArticlesFoundException;
 
@@ -41,6 +42,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(EmbeddingGenerationException.class)
     public ResponseEntity<ErrorResponseDto> embeddingGenerationException(EmbeddingGenerationException ex) {
         return response(HttpStatus.SERVICE_UNAVAILABLE, "Embedding service is unavailable, try again later");
+    }
+
+    @ExceptionHandler(AnswerGenerationException.class)
+    public ResponseEntity<ErrorResponseDto> answerGenerationException(AnswerGenerationException ex) {
+        return response(HttpStatus.SERVICE_UNAVAILABLE, "Answer service is unavailable, try again later");
     }
 
     private static ResponseEntity<ErrorResponseDto> response(HttpStatus status, String message) {
